@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Vòng quay may mắn HA Global – chương trình ưu đãi du học Nhật Bản tháng 01/2027.">
+<meta name="theme-color" content="#09244f"><title>Vòng quay may mắn | HA Global</title>
+<link rel="stylesheet" href="style.css"><script src="config.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="#quay"><span class="mark">E<span>Holdings</span><small>Education First</small></span><i></i><span class="mark ha">HA <span>GLOBAL</span><small>Du học &amp; việc làm quốc tế</small></span></a><a class="navlink" href="#the-le">Thể lệ chương trình ↓</a></div></header>
+<main>
+<section id="quay" class="hero">
+<div class="petal p1">✿</div><div class="petal p2">✿</div><div class="petal p3">✿</div>
+<div class="wrap hero-grid">
+<div class="intro">
+<div class="eyebrow"><span>✿</span> CHƯƠNG TRÌNH THÁNG 01/2027</div>
+<h1>Vòng quay<br><em>may mắn</em></h1>
+<p class="lead">Quà tặng du học Nhật Bản dành riêng cho học viên HA Global đã hoàn thiện thủ tục tài chính theo quy định.</p>
+<div class="prizes"><div><span>⌚</span><strong>Đồng hồ<br>thông minh</strong></div><div><span>🎧</span><strong>Tai nghe</strong></div><div><span>🧧</span><strong>Tiền mặt</strong></div></div>
+<div class="instruction"><span class="step-dot">1</span> Nhập số điện thoại và mã tham gia <span class="step-dot">2</span> Quay và xác nhận quà</div>
+<form id="spin-form">
+<div class="fields"><label>Số điện thoại <input id="phone" type="tel" autocomplete="tel" placeholder="09xxxxxxxx" required maxlength="20"></label><label>Mã tham gia <input id="invite" autocomplete="off" placeholder="Mã do HA Global cấp" required maxlength="60"></label></div>
+<label class="check"><input type="checkbox" id="consent" required> <span>Tôi đồng ý để HA Global lưu số điện thoại, kết quả và thông tin nhận quà nhằm xác minh, liên hệ trao thưởng. <a href="#quyen-rieng-tu">Chi tiết</a>.</span></label>
+<button class="primary" id="spin" type="submit" disabled><span>✦</span> QUAY NGAY <span>→</span></button>
+<p class="status" id="status" role="status">Đang kết nối hệ thống…</p>
+</form>
+</div>
+<div class="wheel-column">
+<div class="wheel-caption"><span>✦</span> VÒNG QUAY · QUÀ TẶNG MAY MẮN <span>✦</span></div>
+<div class="wheel-stage"><div class="halo"></div><div class="pointer"></div><div class="wheel-ring"><canvas id="wheel" width="700" height="700" aria-label="Vòng quay các giải đồng hồ thông minh, tai nghe, tiền mặt"></canvas><div class="hub"><span>HA</span><small>GLOBAL</small></div></div></div>
+<div class="wheel-foot"><span class="pulse"></span><span id="spin-limit">Mặc định 01 lượt / số điện thoại</span></div>
+</div>
+</div>
+</section>
+<section id="the-le" class="details">
+<div class="wrap detail-grid">
+<div class="poster"><img src="assets/poster.webp" alt="Poster chương trình ưu đãi du học Nhật Bản tháng 01/2027 của EHoldings và HA Global" loading="lazy"></div>
+<div class="detail-copy"><div class="eyebrow"><span>✿</span> ƯU ĐÃI ĐẶC BIỆT</div><h2>Khởi đầu hành trình<br>đến Nhật Bản</h2><p>Tham khảo quyền lợi theo poster chương trình. Các ưu đãi đăng ký là quyền lợi riêng, không phải giải thưởng vòng quay.</p>
+<div class="offer"><b>01</b><div><strong>Học sinh lớp 12</strong><p>Khóa tiếng Nhật online đến khi tốt nghiệp THPT.</p></div></div>
+<div class="offer"><b>02</b><div><strong>Học viên đăng ký trong tháng 01/2027</strong><p>Ưu đãi 2 tháng học phí và ký túc xá, vé máy bay, bộ quà tặng và quà giới thiệu bạn theo điều kiện chương trình.</p></div></div>
+<div class="offer"><b>03</b><div><strong>Vòng quay dành cho học viên đủ điều kiện</strong><p>HA Global cấp mã sau khi xác nhận hoàn thiện thủ tục tài chính. Giải thưởng được hệ thống ghi nhận và chuyên viên đối chiếu trước khi trao.</p></div></div>
+<details id="quyen-rieng-tu"><summary>Thông tin dữ liệu &amp; thể lệ nhận thưởng</summary><p>Số điện thoại, họ tên, mã và kết quả được lưu riêng để xác minh lượt quay và liên hệ trao quà. Không hiển thị danh sách cá nhân công khai. Liên hệ chuyên viên HA Global để yêu cầu cập nhật hoặc xử lý thông tin. Chi tiết mức quà, thời hạn, quy trình trao thưởng theo thể lệ HA Global đã phê duyệt. Nếu bạn chưa đủ tuổi tự đồng ý, hãy nhờ phụ huynh/người giám hộ hỗ trợ.</p></details>
+<a class="text-link" href="#quay">Trở lại vòng quay ↑</a></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap footer"><strong>EHoldings × HA Global</strong><span>Du học &amp; việc làm quốc tế · Nhật Bản 2027</span></div></footer>
+<dialog id="winner"><div class="dialog-top"><span>✦</span><h2>Chúc mừng bạn!</h2><p>Vòng quay đã ghi nhận giải thưởng</p></div><div class="dialog-body"><div class="award"><span id="award-icon"></span><strong id="award-name"></strong><small id="award-code"></small></div><form id="claim-form"><label>Họ và tên <input id="name" autocomplete="name" required maxlength="100" placeholder="Nhập họ và tên"></label><label>Số điện thoại <input id="claim-phone" type="tel" readonly></label><button class="primary" id="claim" type="submit">Xác nhận nhận quà →</button><p id="claim-status" role="status" class="status"></p></form><div id="success" hidden><p class="saved">✓ Đã lưu thông tin nhận thưởng</p><p>Vui lòng lưu lại mã nhận thưởng. HA Global sẽ liên hệ để đối chiếu và trao quà.</p></div><button type="button" class="secondary" id="close-dialog">Đóng</button></div></dialog>
+</body></html>
