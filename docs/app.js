@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const defaults=[{"id":"watch","name":"Đồng hồ thông minh","icon":"⌚","available":true},{"id":"headphones","name":"Tai nghe","icon":"🎧","available":true},{"id":"cash","name":"Tiền mặt 1.000.000đ","icon":"🧧","available":true},{"id":"cash1500","name":"Tiền mặt 1.500.000đ","icon":"🧧","available":true}];
+const defaults=[{"id":"watch","name":"Đồng hồ thông minh","icon":"⌚","available":true},{"id":"headphones","name":"Tai nghe sành điệu","icon":"🎧","available":true},{"id":"cash","name":"Tiền mặt 1.000.000đ","icon":"🧧","available":true},{"id":"cash1500","name":"Tiền mặt 1.500.000đ","icon":"🧧","available":true}];
 const openPrizes=items=>items.filter(p=>p.available!==false);
 let prizes=defaults, cfg=null, rotation=0, requestId=null, pending=null, deviceId=null, remaining=0, busy=false;
 const canvas=$("wheel"),ctx=canvas.getContext("2d");
