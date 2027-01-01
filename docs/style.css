@@ -14,3 +14,5 @@
 /* Hide the original poster's co-branding band in the on-page presentation. */
 .poster img{margin-top:-9.114583%;}
 .scope-note{margin:0 0 19px;font-size:13px;line-height:1.55;color:#45566e;background:#fff;border-left:3px solid var(--red);padding:9px 12px;border-radius:0 7px 7px 0}.scope-note strong{color:var(--red)}
+
+.prizes .unavailable{background:#f2f5f8;border-color:#c9d0d9}.prizes .unavailable strong{color:#526275}.prizes small{font-size:11px;font-weight:700;color:#526275}

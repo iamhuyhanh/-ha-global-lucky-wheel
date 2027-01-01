@@ -1,19 +1,23 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const defaults=[{id:"watch",name:"Đồng hồ thông minh",icon:"⌚"},{id:"headphones",name:"Tai nghe",icon:"🎧"},{id:"cash",name:"Tiền mặt",icon:"🧧"}];
+const defaults=[{"id":"watch","name":"Đồng hồ thông minh","icon":"⌚","available":true},{"id":"headphones","name":"Tai nghe","icon":"🎧","available":true},{"id":"cash","name":"Tiền mặt 1.000.000đ","icon":"🧧","available":true},{"id":"cash1500","name":"Tiền mặt 1.500.000đ","icon":"🧧","available":true},{"id":"cash2000","name":"Tiền mặt 2.000.000đ","icon":"🧧","available":false}];
 let prizes=defaults, cfg=null, rotation=0, requestId=null, pending=null, deviceId=null, remaining=0, busy=false;
 const canvas=$("wheel"),ctx=canvas.getContext("2d");
 function draw(){
- const C=350,R=350, N=6, unit=Math.PI*2/N;
+ const C=350,R=350, N=prizes.length, unit=Math.PI*2/N;
  ctx.clearRect(0,0,700,700);
  for(let i=0;i<N;i++){
-  const a=-Math.PI/2-unit/2+i*unit,p=prizes[i%3],mid=a+unit/2;
-  ctx.beginPath();ctx.moveTo(C,C);ctx.arc(C,C,R,a,a+unit);ctx.closePath();ctx.fillStyle=i%2?"#103d78":"#c51c38";ctx.fill();ctx.strokeStyle="#f3d187";ctx.lineWidth=4;ctx.stroke();
+  const a=-Math.PI/2-unit/2+i*unit,p=prizes[i],mid=a+unit/2;
+  ctx.beginPath();ctx.moveTo(C,C);ctx.arc(C,C,R,a,a+unit);ctx.closePath();ctx.fillStyle=p.available===false?"#66768a":["#c51c38","#103d78","#ae1535","#103d78","#b87b27"][i%5];ctx.fill();ctx.strokeStyle="#f3d187";ctx.lineWidth=4;ctx.stroke();
   ctx.save();ctx.translate(C+Math.cos(mid)*228,C+Math.sin(mid)*228);ctx.rotate(mid+Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="53px system-ui";ctx.fillText(p.icon,0,-12);
-  ctx.font="bold 24px system-ui";const words=p.name.split(" ");let lines=[],line="";
+  ctx.font="bold 24px system-ui";const label=p.name.replace(/^Tiền mặt /,"");const words=label.split(" ");let lines=[],line="";
   for(const w of words){if(ctx.measureText(line+" "+w).width>155&&line){lines.push(line);line=w}else line=(line+" "+w).trim()}if(line)lines.push(line);
-  lines.slice(0,3).forEach((s,j)=>ctx.fillText(s,0,25+j*29,155));ctx.restore();
+  lines.slice(0,3).forEach((s,j)=>ctx.fillText(s,0,25+j*29,170));if(p.available===false){ctx.font="bold 21px system-ui";ctx.fillText("Chưa mở · 0%",0,25+Math.min(lines.length,3)*29,170)}ctx.restore();
  }
+}
+function renderPrizes(){
+ const list=document.querySelector(".prizes");list.replaceChildren();
+ for(const p of prizes){const card=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("strong");icon.textContent=p.icon;name.textContent=p.name;card.append(icon,name);if(p.available===false){card.classList.add("unavailable");const note=document.createElement("small");note.textContent="Chưa mở · 0%";card.append(note)}list.append(card)}
 }
 function status(id,msg,err=false){const e=$(id);e.textContent=msg;e.classList.toggle("error",err)}
 function api(path,body){return window.hagRpc(path.split('/').pop(),body)}
@@ -31,7 +35,7 @@ function refreshButton(){
 function align(data,animate=false){
  const index=prizes.findIndex(p=>p.id===data.prize_id);
  if(index<0)return Promise.resolve();
- const seg=index+(animate&&Math.random()<.5?3:0),target=(360-seg*60+360)%360,delta=(target-rotation%360+360)%360;
+ const target=(360-index*360/prizes.length+360)%360,delta=(target-rotation%360+360)%360;
  rotation+=animate?360*5+delta:delta;
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  canvas.style.transition=animate&&!reduce?"transform 4.1s cubic-bezier(.12,.65,.12,1)":"none";
@@ -43,7 +47,7 @@ async function load(){
  try{
   deviceId=getDevice();
   cfg=await api("/api/config");
-  prizes=cfg.prizes;document.querySelectorAll(".prizes strong").forEach((el,i)=>el.textContent=prizes[i].name);draw();
+  prizes=cfg.prizes;renderPrizes();draw();
   const state=await api("/api/status",{device_id:deviceId});pending=state.result;remaining=state.remaining;
   $("spin-limit").textContent="Tối đa "+String(cfg.limit).padStart(2,"0")+" lượt / người";
   if(pending)await align(pending);
