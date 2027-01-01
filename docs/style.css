@@ -2,3 +2,11 @@
 @media(max-width:840px){.hero-grid{gap:28px}.hero h1{font-size:65px}.wrap{padding-inline:20px}.hero{padding:42px 0}.wheel-caption{font-size:10px}.detail-grid{gap:28px}}
 @media(max-width:650px){.nav{height:62px}.brand{gap:8px}.mark{font-size:19px}.mark small{font-size:7px}.navlink{font-size:11px}.hero{padding:25px 0 30px}.hero-grid{display:flex;flex-direction:column;gap:19px}.intro{display:contents}.eyebrow{font-size:10px;align-self:flex-start}.hero h1{font-size:64px;letter-spacing:-3px;align-self:flex-start;margin:-7px 0 0}.hero .lead{font-size:14px;margin:-5px 0 0;align-self:flex-start}.wheel-column{order:0;width:100%;max-width:340px;margin-top:0}.wheel-caption{margin-bottom:12px;font-size:10px}.wheel-stage{width:calc(100% - 24px)}.wheel-foot{margin-top:14px;font-size:10px}.hero .prizes{order:1;width:100%;margin-bottom:0}.hero .instruction{order:2;margin:0;align-self:flex-start}.hero form{order:3;width:100%}.prizes>div{padding:9px 5px}.prizes span{font-size:25px}.prizes strong{font-size:11px}.fields{gap:8px}.detail-grid{grid-template-columns:1fr;gap:22px}.poster{order:2;max-width:265px;margin:auto}.details{padding:30px 0}.footer{flex-direction:column;align-items:flex-start}.halo{inset:-10px}.pointer{border-left-width:18px;border-right-width:18px;border-top-width:36px;top:-9px}.hub span{font-size:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Original co-branded artwork from the supplied January campaign poster. */
+.brand{flex:0 1 335px;min-width:0}
+.poster-brand{display:block;width:100%;aspect-ratio:380/59;background-image:url("assets/poster.webp");background-size:202.105263% auto;background-position:51.030928% 1.139896%;background-repeat:no-repeat;border-radius:3px}
+.navlink{flex:none}
+.hub{place-items:center}
+.hub .poster-hub{display:block;width:85%;aspect-ratio:151/51;background-image:url("assets/poster.webp");background-size:508.609272% auto;background-position:67.909238% 1.644399%;background-repeat:no-repeat;border-radius:2px}
+@media(max-width:650px){.brand{flex-basis:270px}.nav{gap:10px}}
