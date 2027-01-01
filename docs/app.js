@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const defaults=[{id:"watch",name:"Đồng hồ thông minh",icon:"⌚"},{id:"headphones",name:"Tai nghe",icon:"🎧"},{id:"cash",name:"Tiền mặt",icon:"🧧"}];
-let prizes=defaults, cfg=null, rotation=0, requestId=null, pending=null, credentials=null, busy=false;
+let prizes=defaults, cfg=null, rotation=0, requestId=null, pending=null, deviceId=null, remaining=0, busy=false;
 const canvas=$("wheel"),ctx=canvas.getContext("2d");
 function draw(){
  const C=350,R=350, N=6, unit=Math.PI*2/N;
@@ -17,38 +17,70 @@ function draw(){
 }
 function status(id,msg,err=false){const e=$(id);e.textContent=msg;e.classList.toggle("error",err)}
 function api(path,body){return window.hagRpc(path.split('/').pop(),body)}
+const DEVICE_KEY="ha-global-wheel-2027-device";
+function getDevice(){
+ let id=localStorage.getItem(DEVICE_KEY);
+ if(!id||!/^[-a-f0-9]{36}$/i.test(id)){id=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,id)}
+ return id;
+}
+function refreshButton(){
+ const waiting=pending&&!pending.claimed, done=pending?.claimed&&remaining===0;
+ $("spin").disabled=busy||!cfg||(!cfg.active&&!pending);
+ $("spin").textContent=busy?"ĐANG XỬ LÝ…":waiting?"XÁC NHẬN QUÀ →":done||(!cfg.active&&pending)?"XEM GIẢI THƯỞNG →":"✦ QUAY NGAY →";
+}
+function align(data,animate=false){
+ const index=prizes.findIndex(p=>p.id===data.prize_id);
+ if(index<0)return Promise.resolve();
+ const seg=index+(animate&&Math.random()<.5?3:0),target=(360-seg*60+360)%360,delta=(target-rotation%360+360)%360;
+ rotation+=animate?360*5+delta:delta;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ canvas.style.transition=animate&&!reduce?"transform 4.1s cubic-bezier(.12,.65,.12,1)":"none";
+ canvas.style.transform="rotate("+rotation+"deg)";
+ return animate&&!reduce?new Promise(r=>setTimeout(r,4200)):Promise.resolve();
+}
 async function load(){
  draw();
- try{cfg=await api("/api/config");prizes=cfg.prizes;document.querySelectorAll(".prizes strong").forEach((el,i)=>el.textContent=prizes[i].name);draw();$("spin-limit").textContent=(cfg.demo?"BẢN DEMO · ":"")+"Tối đa "+String(cfg.limit).padStart(2,"0")+" lượt / số điện thoại";$("spin").disabled=false;status("status",cfg.active?"Nhập mã được cấp để bắt đầu.": "Chương trình chưa mở. Bạn vẫn có thể kiểm tra giải đã quay.");if(cfg.demo)status("status","BẢN DEMO — dùng 0901234567 và mã DEMO2027.");}catch(e){status("status","Chưa kết nối API. Không thể quay hoặc lưu kết quả.",true)}
+ try{
+  deviceId=getDevice();
+  cfg=await api("/api/config");
+  prizes=cfg.prizes;document.querySelectorAll(".prizes strong").forEach((el,i)=>el.textContent=prizes[i].name);draw();
+  const state=await api("/api/status",{device_id:deviceId});pending=state.result;remaining=state.remaining;
+  $("spin-limit").textContent="Tối đa "+String(cfg.limit).padStart(2,"0")+" lượt / người";
+  if(pending)await align(pending);
+  status("status",pending&&!pending.claimed?"Bạn có giải chờ xác nhận.":pending?.claimed&&remaining===0?"Bạn đã xác nhận giải và hết lượt quay.":cfg.active?"Bấm quay ngay để nhận quà.":"Chương trình chưa mở.");
+  refreshButton();
+ }catch(e){cfg=null;$("spin").disabled=true;status("status","Chưa thể kết nối. Hãy bật lưu trữ trình duyệt và tải lại trang.",true)}
 }
 function showWin(data){
- pending=data;$("award-icon").textContent=data.icon;$("award-name").textContent=data.prize_name;$("award-code").textContent="Mã nhận thưởng: "+data.code;$("claim-phone").value=credentials.phone;$("claim-form").hidden=data.claimed;$("success").hidden=!data.claimed;$("claim-status").textContent="";$("name").value="";
+ pending=data;remaining=data.remaining;
+ $("award-icon").textContent=data.icon;$("award-name").textContent=data.prize_name;$("award-code").textContent="Mã nhận thưởng: "+data.code;
+ $("claim-form").hidden=data.claimed;$("success").hidden=!data.claimed;$("claim-status").textContent="";
  if(!$("winner").open)$("winner").showModal();
- status("status",data.claimed?"Giải thưởng đã được xác nhận.": "Bạn có giải chờ xác nhận. Có thể nhập lại mã để xem.");
+ status("status",data.claimed?"Giải thưởng đã được xác nhận.":"Bạn có giải chờ xác nhận.");
+ refreshButton();
 }
 $("spin-form").addEventListener("submit",async e=>{
- e.preventDefault();if(busy||!cfg)return;
- const next={phone:$("phone").value.trim(),invite:$("invite").value.trim(),consent:$("consent").checked};
- if(!credentials||next.phone!==credentials.phone||next.invite!==credentials.invite){requestId=null;pending=null}
- credentials=next;if(!requestId)requestId=crypto.randomUUID();
- busy=true;$("spin").disabled=true;status("status","Đang kiểm tra lượt quay…");
+ e.preventDefault();if(busy||!cfg||!deviceId)return;
+ if(pending&&(!pending.claimed||remaining===0||!cfg.active)){showWin(pending);return}
+ if(!cfg.active)return;
+ if(!requestId)requestId=crypto.randomUUID();
+ busy=true;refreshButton();status("status","Đang kiểm tra lượt quay…");
  try{
-  let data=await api("/api/spin",{...credentials,request_id:requestId});
-  if(!data.claimed&&(!pending||pending.code!==data.code)){
-   const index=prizes.findIndex(p=>p.id===data.prize_id);
-   if(index>=0){const seg=index+(Math.random()<.5?0:3);const target=(360-seg*60+360)%360;const delta=(target-rotation%360+360)%360;rotation+=360*5+delta;
-    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;canvas.style.transition=reduce?"none":"transform 4.1s cubic-bezier(.12,.65,.12,1)";canvas.style.transform="rotate("+rotation+"deg)";status("status","Vòng quay đang chạy…");if(!reduce)await new Promise(r=>setTimeout(r,4200));
-   }
-  }
-  if(data.claimed){const index=prizes.findIndex(p=>p.id===data.prize_id);if(index>=0){canvas.style.transition="none";rotation=(360-index*60)%360;canvas.style.transform="rotate("+rotation+"deg)"}}
-  showWin(data);
+  const data=await api("/api/spin",{device_id:deviceId,request_id:requestId});
+  if(!data.claimed&&(!pending||pending.code!==data.code)){status("status","Vòng quay đang chạy…");await align(data,true)}
+  else await align(data);
+  showWin(data);requestId=null;
  }catch(err){status("status",err.message||"Không kết nối được. Hãy thử lại.",true)}
- finally{busy=false;$("spin").disabled=false}
+ finally{busy=false;refreshButton()}
 });
 $("claim-form").addEventListener("submit",async e=>{
- e.preventDefault();if(!pending||!credentials)return;$("claim").disabled=true;
- try{pending=await api("/api/claim",{...credentials,code:pending.code,name:$("name").value});$("claim-form").hidden=true;$("success").hidden=false;status("status","Đã lưu giải thưởng. Lượt còn lại: "+pending.remaining);if(pending.remaining>0)requestId=null}
- catch(err){status("claim-status",err.message,true)}finally{$("claim").disabled=false}
+ e.preventDefault();if(!pending||pending.claimed||!deviceId||$("claim").disabled)return;
+ $("claim").disabled=true;
+ try{
+  pending=await api("/api/claim",{device_id:deviceId,code:pending.code,name:$("name").value.trim(),phone:$("claim-phone").value.trim(),consent:$("consent").checked});
+  remaining=pending.remaining;
+  $("claim-form").hidden=true;$("success").hidden=false;status("status","Đã lưu giải thưởng. Lượt còn lại: "+remaining);$("name").value="";$("claim-phone").value="";$("consent").checked=false;refreshButton();
+ }catch(err){status("claim-status",err.message,true)}finally{$("claim").disabled=false}
 });
 $("close-dialog").addEventListener("click",()=>$("winner").close());
 load();
